@@ -37,6 +37,16 @@ docker compose up -d
 
 `auth_users` will be encrypted automatically on the first run.
 
+## Updates
+
+Caddy, the NaiveProxy forwardproxy plugin and SOPS are pinned in the `Dockerfile` and bumped weekly by [Renovate](https://docs.renovatebot.com/).
+Once CI passes, a bump is merged and released as a new patch version with the `latest` tag.
+To keep the server up to date, pull the image periodically, e.g. from cron:
+
+```sh
+docker compose pull && docker compose up -d
+```
+
 ## Upstream proxy chaining (optional)
 
 To route outbound traffic through another proxy (e.g., xray or sing-box), set `UPSTREAM_PROXY` in `config.env`:

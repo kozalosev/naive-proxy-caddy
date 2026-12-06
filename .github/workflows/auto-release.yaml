@@ -1,0 +1,54 @@
+name: Auto release
+# Cuts a patch release whenever the Dockerfile changes on main
+# (in practice: Renovate bumped Caddy, forwardproxy or SOPS).
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - Dockerfile
+  workflow_dispatch:
+concurrency:
+  group: auto-release
+  cancel-in-progress: false
+jobs:
+  Tag:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      tag: ${{ steps.next.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Compute next patch version
+        id: next
+        run: |
+          if git tag --points-at HEAD | grep -q '^v'; then
+            echo "HEAD is already tagged, nothing to do"
+            exit 0
+          fi
+          LAST=$(git tag --list 'v*' --sort=-v:refname | head -n1)
+          LAST=${LAST:-v0.0.0}
+          IFS=. read -r MAJOR MINOR PATCH <<< "${LAST#v}"
+          NEXT="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+          echo "Releasing $NEXT (previous: $LAST)"
+          echo "tag=$NEXT" >> "$GITHUB_OUTPUT"
+
+      - name: Push tag
+        if: steps.next.outputs.tag != ''
+        run: |
+          git tag "${{ steps.next.outputs.tag }}"
+          git push origin "${{ steps.next.outputs.tag }}"
+
+  Publish:
+    needs: Tag
+    if: needs.Tag.outputs.tag != ''
+    permissions:
+      contents: write
+      packages: write
+    uses: ./.github/workflows/publish.yaml
+    with:
+      tag: ${{ needs.Tag.outputs.tag }}
