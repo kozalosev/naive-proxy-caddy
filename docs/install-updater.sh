@@ -15,7 +15,6 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 NAME=naive-proxy-update
 UNIT_DIR=/etc/systemd/system
 CRON_MARKER="# $NAME"
-ARGS=("$@")
 
 die() { echo "Error: $*" >&2; exit 1; }
 
@@ -25,7 +24,7 @@ usage() {
 }
 
 require_root() {
-    [ "$(id -u)" -eq 0 ] || die "root rights are required to $1; rerun with sudo: sudo $0${ARGS[*]:+ ${ARGS[*]}}"
+    [ "$(id -u)" -eq 0 ] || die "run as root (e.g. with sudo) to $1"
 }
 
 uninstall() {
