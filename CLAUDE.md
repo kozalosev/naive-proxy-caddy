@@ -52,5 +52,6 @@ Runtime config lives in `docs/` and is **not** used by CI — it's example mater
 - `docs/config.env` — template for the three required env vars
 - `docs/auth_users` — plaintext example credential file (encrypt before use)
 - `docs/.sops.yaml` — SOPS config specifying which Age public key to encrypt to
+- `docs/naive-proxy-update.{service,timer}` — systemd units that pull new image releases nightly; `docs/install-updater.sh` installs them (or an equivalent cron job) for a given compose directory
 
 Operators copy these files to their working directory and fill in real values before running `docker compose up -d`.

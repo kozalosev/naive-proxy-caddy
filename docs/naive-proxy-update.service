@@ -1,0 +1,13 @@
+[Unit]
+Description=Update NaiveProxy container
+Requires=docker.service
+After=docker.service
+
+[Service]
+Type=oneshot
+# Directory with docker-compose.yml, config.env and auth_users
+WorkingDirectory=/opt/naive-proxy
+ExecStart=/usr/bin/docker compose pull -q
+# Recreates the container only if a new image was pulled
+ExecStart=/usr/bin/docker compose up -d
+ExecStart=/usr/bin/docker image prune -f
