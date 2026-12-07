@@ -59,6 +59,7 @@ install_systemd() {
 
     sed -e "s|^WorkingDirectory=.*|WorkingDirectory=$COMPOSE_DIR|" \
         -e "s|^ExecStart=/usr/bin/docker |ExecStart=$DOCKER |" \
+        -e "s|--filter label=[^ ]*|--filter label=$IMAGE_LABEL|" \
         "$SCRIPT_DIR/$NAME.service" > "$UNIT_DIR/$NAME.service"
     install -m 644 "$SCRIPT_DIR/$NAME.timer" "$UNIT_DIR/$NAME.timer"
     chmod 644 "$UNIT_DIR/$NAME.service"
