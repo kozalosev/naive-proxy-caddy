@@ -53,11 +53,18 @@ install_systemd() {
     for ext in service timer; do
         [ -f "$SCRIPT_DIR/$NAME.$ext" ] || die "$SCRIPT_DIR/$NAME.$ext not found"
     done
-    case "$COMPOSE_DIR$DOCKER" in
-        *'|'* | *'&'* | *\\*) die "paths containing '|', '&' or '\\' are not supported" ;;
+    # The compose file mounts the Age key from ~, so the service needs the home
+    # of the user who starts the container: the owner of the compose directory
+    local owner home
+    owner=$(stat -c %u "$COMPOSE_DIR")
+    home=$(getent passwd "$owner" | cut -d: -f6)
+    [ -n "$home" ] || die "can't find the home directory of the owner (uid $owner) of $COMPOSE_DIR"
+    case "$COMPOSE_DIR$DOCKER$home" in
+        *'|'* | *'&'* | *\\* | *'"'*) die "paths containing '|', '&', '\\' or '\"' are not supported" ;;
     esac
 
     sed -e "s|^WorkingDirectory=.*|WorkingDirectory=$COMPOSE_DIR|" \
+        -e "s|^Environment=HOME=.*|Environment=\"HOME=$home\"|" \
         -e "s|^ExecStart=/usr/bin/docker |ExecStart=$DOCKER |" \
         -e "s|--filter label=[^ ]*|--filter label=$IMAGE_LABEL|" \
         "$SCRIPT_DIR/$NAME.service" > "$UNIT_DIR/$NAME.service"
@@ -66,7 +73,7 @@ install_systemd() {
 
     systemctl daemon-reload
     systemctl enable --now "$NAME.timer"
-    echo "Installed the systemd timer for $COMPOSE_DIR"
+    echo "Installed the systemd timer for $COMPOSE_DIR (HOME=$home)"
     systemctl list-timers --no-pager "$NAME.timer"
     echo "Log: journalctl -u $NAME.service"
 }

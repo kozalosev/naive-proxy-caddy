@@ -7,6 +7,11 @@ After=docker.service
 Type=oneshot
 # Directory with docker-compose.yml, config.env and auth_users
 WorkingDirectory=/opt/naive-proxy
+# Home of the user who runs the container: docker-compose.yml mounts the Age key
+# from ~/.config/..., and system services get no HOME, so compose would leave
+# "~" unexpanded and mount an empty directory instead of the key file
+# (install-updater.sh sets it to the home of the compose directory's owner)
+Environment=HOME=/root
 ExecStart=/usr/bin/docker compose pull -q
 # Recreates the container only if a new image was pulled
 ExecStart=/usr/bin/docker compose up -d
