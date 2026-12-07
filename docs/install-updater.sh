@@ -15,6 +15,8 @@ SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 NAME=naive-proxy-update
 UNIT_DIR=/etc/systemd/system
 CRON_MARKER="# $NAME"
+# Old versions of the image are pruned by this label, so other projects' images stay untouched
+IMAGE_LABEL=org.opencontainers.image.source=https://github.com/kozalosev/naive-proxy-caddy
 
 die() { echo "Error: $*" >&2; exit 1; }
 
@@ -77,7 +79,7 @@ install_cron() {
     esac
 
     # Same schedule as the systemd timer; cron's PATH is minimal, hence the absolute docker path
-    local job="30 4 * * * cd '$COMPOSE_DIR' && { '$DOCKER' compose pull -q && '$DOCKER' compose up -d && '$DOCKER' image prune -f; } 2>&1 | logger -t $NAME $CRON_MARKER"
+    local job="30 4 * * * cd '$COMPOSE_DIR' && { '$DOCKER' compose pull -q && '$DOCKER' compose up -d && '$DOCKER' image prune -f --filter label=$IMAGE_LABEL; } 2>&1 | logger -t $NAME $CRON_MARKER"
     { crontab -l 2>/dev/null | grep -vF "$CRON_MARKER" || true; echo "$job"; } | crontab -
     echo "Installed the cron job for user $(id -un):"
     echo "  $job"

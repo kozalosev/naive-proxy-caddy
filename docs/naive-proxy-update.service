@@ -10,4 +10,5 @@ WorkingDirectory=/opt/naive-proxy
 ExecStart=/usr/bin/docker compose pull -q
 # Recreates the container only if a new image was pulled
 ExecStart=/usr/bin/docker compose up -d
-ExecStart=/usr/bin/docker image prune -f
+# Deletes old versions of this image only, not other projects' images
+ExecStart=/usr/bin/docker image prune -f --filter label=org.opencontainers.image.source=https://github.com/kozalosev/naive-proxy-caddy
