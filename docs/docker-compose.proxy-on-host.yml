@@ -3,6 +3,9 @@ services:
     image: ghcr.io/kozalosev/naive-proxy-caddy
     container_name: caddy-naive
     restart: unless-stopped
+    # Logs survive container removal: journalctl CONTAINER_NAME=caddy-naive
+    logging:
+      driver: journald
     network_mode: host
     env_file:
       - ./config.env
