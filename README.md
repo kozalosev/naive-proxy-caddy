@@ -43,8 +43,8 @@ New Caddy, NaiveProxy and SOPS versions are released as new images automatically
 To pull them every night, run this in the same directory:
 
 ```sh
-sudo bash docs/install-updater.sh               # systemd timer, or cron if there's no systemd
-sudo bash docs/install-updater.sh --uninstall   # to remove it
+docs/install-updater.sh               # systemd timer, or cron if there's no systemd
+docs/install-updater.sh --uninstall   # to remove it
 ```
 
 The container is recreated only when there's a new image; active connections drop for a few seconds.
