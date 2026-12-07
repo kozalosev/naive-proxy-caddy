@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily NaiveProxy update
+
+[Timer]
+# Recreating the container drops active connections, so pick a quiet hour
+OnCalendar=*-*-* 04:30
+RandomizedDelaySec=15m
+# Run a missed update after the server comes back up
+Persistent=true
+
+[Install]
+WantedBy=timers.target

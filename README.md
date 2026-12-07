@@ -37,15 +37,17 @@ docker compose up -d
 
 `auth_users` will be encrypted automatically on the first run.
 
-## Updates
+## Automatic updates (optional)
 
-Caddy, the NaiveProxy forwardproxy plugin and SOPS are pinned in the `Dockerfile` and bumped weekly by [Renovate](https://docs.renovatebot.com/).
-Once CI passes, a bump is merged and released as a new patch version with the `latest` tag.
-To keep the server up to date, pull the image periodically, e.g. from cron:
+New Caddy, NaiveProxy and SOPS versions are released as new images automatically.
+To pull them every night, run this in the same directory:
 
 ```sh
-docker compose pull && docker compose up -d
+docs/install-updater.sh               # systemd timer, or cron if there's no systemd
+docs/install-updater.sh --uninstall   # to remove it
 ```
+
+The container is recreated only when there's a new image; active connections drop for a few seconds.
 
 ## Upstream proxy chaining (optional)
 
