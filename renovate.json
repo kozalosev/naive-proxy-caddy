@@ -26,6 +26,11 @@
   ],
   "packageRules": [
     {
+      "description": "Example compose files must keep pointing at the latest image",
+      "matchFileNames": ["docs/**"],
+      "enabled": false
+    },
+    {
       "description": "Builder and runtime Caddy images must stay on the same version",
       "matchDatasources": ["docker"],
       "matchPackageNames": ["caddy"],
